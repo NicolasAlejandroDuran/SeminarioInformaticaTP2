@@ -1,0 +1,111 @@
+-- 1. CREACIÓN DE TABLAS
+
+CREATE DATABASE educaflix;
+USE DATABASE educaflix;
+
+DROP TABLE IF EXISTS comentario;
+DROP TABLE IF EXISTS valoracion;
+DROP TABLE IF EXISTS contenido;
+DROP TABLE IF EXISTS perfil;
+
+CREATE TABLE perfil (
+    email VARCHAR(100) PRIMARY KEY,
+    password VARCHAR(50),
+    nombre VARCHAR(50),
+    apellido VARCHAR(50)
+);
+
+CREATE TABLE contenido (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    titulo VARCHAR(100),
+    url VARCHAR(255),
+    materia VARCHAR(50),
+    anio INT
+);
+
+CREATE TABLE valoracion (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    estudiante_email VARCHAR(100),
+    contenido_id INT,
+    puntaje INT CHECK (puntaje BETWEEN 1 AND 5),
+    FOREIGN KEY (estudiante_email) REFERENCES perfil(email),
+    FOREIGN KEY (contenido_id) REFERENCES contenido(id)
+);
+
+CREATE TABLE comentario (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    estudiante_email VARCHAR(100),
+    contenido_id INT,
+    fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+    comentario TEXT,
+    FOREIGN KEY (estudiante_email) REFERENCES perfil(email),
+    FOREIGN KEY (contenido_id) REFERENCES contenido(id)
+);
+
+
+
+
+
+--2. INSERCIÓN DE DATOS DE EJEMPLO
+-- Usuarios
+INSERT INTO perfil (email, password, nombre, apellido)
+VALUES 
+  ('nicolasduran@gmail.com', '1234', 'Nicolás', 'Durán'),
+  ('sofia.lopez@gmail.com', 'abcd', 'Sofía', 'López');
+
+-- Contenidos
+INSERT INTO contenido (titulo, url, materia, anio)
+VALUES 
+  ('Introducción a la Física', 'https://videos.com/fisica1', 'Física', 2023),
+  ('Funciones Matemáticas', 'https://videos.com/mate1', 'Matemática', 2022);
+
+-- Valoraciones
+INSERT INTO valoracion (estudiante_email, contenido_id, puntaje)
+VALUES 
+  ('nicolasduran@gmail.com', 1, 5),
+  ('sofia.lopez@gmail.com', 2, 4);
+
+-- Comentarios
+INSERT INTO comentario (estudiante_email, contenido_id, comentario)
+VALUES 
+  ('nicolasduran@gmail.com', 1, 'Excelente explicación sobre cinemática.'),
+  ('sofia.lopez@gmail.com', 2, 'Muy buen video sobre funciones cuadráticas.');
+
+
+
+-- 3. CONSULTAS ÚTILES
+-- Ver todos los usuarios
+SELECT * FROM perfil;
+
+-- Ver todos los contenidos disponibles
+SELECT * FROM contenido;
+
+-- Ver todas las valoraciones con nombre de usuario y título del contenido
+SELECT v.id, p.nombre, c.titulo, v.puntaje
+FROM valoracion v
+JOIN perfil p ON v.estudiante_email = p.email
+JOIN contenido c ON v.contenido_id = c.id;
+
+-- Ver todos los comentarios con fecha y contenido asociado
+SELECT com.id, p.nombre, c.titulo, com.comentario, com.fecha
+FROM comentario com
+JOIN perfil p ON com.estudiante_email = p.email
+JOIN contenido c ON com.contenido_id = c.id;
+
+
+
+--4. ACTUALIZACIÓN Y ELIMINACIÓN
+-- Cambiar el puntaje de una valoración
+UPDATE valoracion
+SET puntaje = 3
+WHERE id = 1;
+
+-- Eliminar un comentario por ID
+DELETE FROM comentario
+WHERE id = 2;
+
+-- Modificar nombre de un contenido
+UPDATE contenido
+SET titulo = 'Física - Nivel 1'
+WHERE id = 1;
+
